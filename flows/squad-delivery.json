@@ -22,7 +22,7 @@
     {
       "name": "REVIEW",
       "label": "Review",
-      "exitCriteria": "Risk level (CLAUDE.md rule 10). A diff in auth, payment, secrets, migrations, `infra/`, CI, a public contract or user data is R2 whatever the card says; the reviewer may raise the level, never lower it; in doubt, the higher one. R0 (declared; docs or added tests only, any code, config or changed test is R1): the author's self-check on the card plus a light independent record in a clean context (`agenfk review brief` -> `agenfk review record`). R1: `verifier`, 1 round (2 at most), adversarial cases and mutation on the diff lines; Critical or High open after round 2 makes it R2. R2: up to 3 rounds, the full mutation budget and a cross-review by another model family. Only Critical and High open a round; Medium and below become cards. Leaving REVIEW runs the `verifyCommand`.",
+      "exitCriteria": "CLAUDE.md rule 10. Auth, payment, secrets, migrations, `infra/`, CI, public contract, user data is R2 whatever the card says; reviewers raise the level, never lower it; in doubt, the higher one. R0 (declared; docs or added tests only, code, config or a changed test is R1): self-check plus a light record by another reviewer (`agenfk review brief`/`record`). R1: `verifier`, 1 round (2 at most), adversarial cases, diff-line mutation; Critical or High open after round 2 makes it R2. R2: up to 3 rounds, full mutation budget, cross-review by another model family. Only Critical and High open a round; Medium and below become cards. Exit: an independent SHIP, no Critical or High open; the round limit never allows DONE; one open after R2 round 3 goes to the owner. Leaving runs the `verifyCommand`.",
       "order": 2,
       "role": "review"
     },

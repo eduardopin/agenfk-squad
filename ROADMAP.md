@@ -52,8 +52,9 @@ denies or blocks.
 *Wanted:* the flow published to
 [cglab-public/agenfk-flows](https://github.com/cglab-public/agenfk-flows) so
 that `agenfk flow install squad-delivery.json` works, and kept in step with
-this repository. Also worth exploring with upstream: step roles and checks, so
-that AgenFK itself can require a suite run when leaving IMPLEMENT.
+this repository. The flow already names a role per step (backlog, coding,
+review, closing); still worth exploring with upstream: checks that read the
+card's risk level, so that AgenFK itself can tell an R0 review from an R2 one.
 
 ### Read-only agents that hold a shell
 `product`, `verifier`, `finops`, `finance` and `gtm` are read-only by rule but
@@ -86,9 +87,10 @@ These need data more than code.
 - **How good is the handoff?** A fresh session is only cheaper if it does not
   have to rediscover what the old one knew. Nobody has measured how much is
   lost across a handoff, or which template sections earn their tokens.
-- **Does a second review ever change the outcome?** The cap is two rounds and
-  six dispatches because of one bad week. A distribution across many cards
-  would say what the cap should be.
+- **Does a second review ever change the outcome?** The cap is one round for
+  R1 (two at most), three for R2, and six dispatches, because of one bad week
+  and one slow month. A distribution across many cards, by level, would say
+  what the caps should be, and how often a level is raised in review.
 - **Should the orchestrator limit be per machine or per repository?** Three
   orchestrators on one machine is a budget rule. Per repository it would be a
   collision rule. They may both be needed.

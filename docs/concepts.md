@@ -64,10 +64,21 @@ verdicts:
 | `FIX_FIRST` | Specific defects, each tied to a file and line; back to the implementer |
 | `REJECT` | The approach is wrong; back to the implementer or to `product` |
 
-`FIX_FIRST` and `REJECT` loop at most **two rounds**. After that, the decision
-is the owner's. Without the cap, a reviewer and an implementer will trade
-findings for as long as the budget lasts, which is how one card came to be
-reviewed five times.
+How deep the review goes depends on the card's **risk level**. R0 (docs,
+tests that are only added) closes on the author's self-check plus a light
+independent record. R1, the default, gets one verifier round (two at most)
+with adversarial cases on the lines of the diff. R2 (auth, money, migrations,
+infra, CI, public contracts, user data) gets up to three rounds and a
+cross-review by a model of another family (`squad-review`). A sensitive
+path in the diff makes the card R2 whatever it says, and the reviewer only
+ever raises the level.
+
+Only Critical and High findings open a new round; Medium and below become
+cards grouped by cause. An R1 with a Critical or High still open after its
+second round becomes R2; one still open after the third round goes to the
+owner, who decides how to fix it, never whether to ship it. Without the
+cap, a reviewer and an implementer will trade findings for as long as the
+budget lasts, which is how one card came to be reviewed five times.
 
 The cap limits how often a card is reviewed; the **review gate** makes sure it
 is reviewed at all. When the main session tries to advance a card that sits on
@@ -88,8 +99,8 @@ production code to grade the tests (owner decision, 16/10/2026).
 *Enforced by:* the `tools:` line of `agents/verifier.md`; the review gate in
 the watcher (`REVIEW REQUIRED`: no advancing a card past a review step until a
 reviewer has been dispatched on it); the reviewer cap (`SQUAD_MAX_REVIEWS`, a
-seventh reviewer on the same card is denied); the REVIEW and ADVERSARIAL steps
-of the flow.
+seventh reviewer on the same card is denied); the REVIEW step of the flow,
+whose exit criteria state what each risk level demands.
 
 ## 3. Context is a budget
 

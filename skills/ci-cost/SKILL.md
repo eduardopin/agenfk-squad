@@ -8,8 +8,8 @@ description: The squad's method for spending fewer CI minutes without loosening 
 The failure this method prevents: cutting on a hunch. The job that "looks"
 heavy is rarely the one that dominates the bill, and the easy cut (dropping a
 test, skipping a required check) is exactly the forbidden one. **Never cut
-review, tests or a gate the project requires to save money**: cut what runs
-for nothing.
+review, tests or the gate of the card's risk level to save money**: cut what
+runs for nothing.
 
 ## 0. The project rules
 

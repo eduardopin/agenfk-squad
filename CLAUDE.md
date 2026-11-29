@@ -11,8 +11,8 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
 | More than one agent or session in the same repo; branch/worktree per card; PR stack; "can I merge" | `github` (Sonnet) | worktree claim only |
 | IMPLEMENT / IN_PROGRESS: a card becomes code (backend, logic, API, data) | `developer` (Sonnet) | yes, 1 card = 1 branch = 1 worktree |
 | Screen, component, landing page, dashboard, design system, tokens, motion, Figma → code, art, poster, banner | `frontend` | yes, same regime |
-| TEST: the card's tests, regression, coverage | `tester` (Sonnet) | test files only |
-| REVIEW / ADVERSARIAL / VERIFY (no mutation step): before every PR | `verifier` (Sonnet) | no |
+| A regression or coverage card; in R2, the tests the `verifier` asks for (the card's own tests ship with the code, from `developer`) | `tester` (Sonnet) | test files only |
+| REVIEW by risk level (rule 15, no breaking round): R1 one round (two at most) with adversarial cases on the diff lines; R2 up to three rounds and a cross-review by another model family (`squad-review`); R0 does not call it | `verifier` (Sonnet) | no |
 | `infra/`, terraform, CI/CD, Dockerfile, cloud | `infra` | yes, stops at `plan` |
 | Cloud cost, token cost, stack decision | `finops` (Sonnet) | no |
 | Pricing, margin, unit economics, portfolio | `finance` | no |
@@ -34,15 +34,25 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
    worktree. One `developer`/`frontend` per card, in the same message, each
    in its own worktree. Ceiling ~6 fronts. Same file in two fronts, or the same Terraform state in two fronts = run them in series.
    Parallel is the default: the watcher orders FAN OUT for a goal with 2+ open cards and nothing running.
-4. **Whoever writes does not approve.** REVIEW, ADVERSARIAL and VERIFY go to the
+4. **Whoever writes does not approve.** REVIEW of an R1 or R2 card (rule 15) goes to the
    `verifier` in a clean context: pass the card and the branch, not the
-   implementer's narrative. FIX_FIRST/REJECT goes back to whoever implemented, at most 2
-   rounds per card; after that the owner decides how to fix it (another approach,
-   split the card), never whether to ship it with the defect (rule 11).
+   implementer's narrative. An R0 card closes on the author's self-check plus a light
+   independent record (another model in a clean context, `agenfk review brief` →
+   `agenfk review record`), with no `verifier`. FIX_FIRST/REJECT goes
+   back to whoever implemented. The review budget follows the level: R1 one round (two
+   at most), R2 three at most. Only Critical and High findings block and open a round;
+   Medium, Low and Minor become AgenFK cards grouped by cause (the reviewer lists them,
+   the main session creates them), with no new round and no question to the owner. A
+   round with no Critical and no High ends the review. An R1 card with a Critical or High
+   still open after its second round becomes R2, with three rounds in total (the two of
+   R1 count). A Critical or High still open after the third goes to the owner, who decides
+   how to fix it (another approach, split the card), never whether to ship it with the
+   defect (rule 11).
 5. **Only the main session advances a card** (`agenfk verify <id> --evidence ...`),
    with the evidence returned by the agents. No squad agent merges, runs
    `apply`, deploys, sends messages or publishes. Only `github` opens a PR, when the
-   flow asks for it and the `verifier` returned SHIP.
+   flow asks for it and the `verifier` returned SHIP (R0: the self-check and the light
+   record are on the card).
 6. **New cloud resource or stack choice** → `finops` quotes it before `infra`
    writes.
 7. **Context is a budget, and the main session is the orchestrator that
@@ -155,6 +165,39 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
     writing. Agents work with read-only credentials, and in doubt about the
     environment they pick staging. A plan is shown before any apply, and the
     apply is the owner's.
+15. **Every card has a risk level: R0, R1 or R2.** Whoever creates the card writes the
+    line `risk: R0|R1|R2 — <reason>` in its description; a card without the line is R1.
+    The level sets what REVIEW demands, so a typo does not pay for the gate of a
+    migration, and a migration keeps the whole gate.
+    - **R0** (only when declared, never by default): what does not execute. Docs,
+      session notes, tests that are only added. Changing or removing a test, renaming
+      code and any config are R1. REVIEW is the author's self-check (re-read the diff,
+      confirm every file is docs or an added test, run what it touched), recorded on the
+      card with the output, plus the light independent record of rule 4. No `verifier`
+      and no adversarial cases. The full suite runs once, when `agenfk verify`
+      closes the card, and CI runs on the PR.
+    - **R1** (the default: features, fixes, repetitive cards): the `verifier` in one
+      round (two at most), with adversarial cases on the lines of the diff. Medium
+      becomes a card (rule 4).
+    - **R2** (security, money, auth, contract or public API, migration, infra, CI, user
+      data or PII): rule 4 in full, up to three rounds, plus a cross-review of the
+      branch by a model of another family (`squad-review --card <id>` on the HEAD that
+      will become the PR; card, branch and acceptance criteria, never the implementer's
+      narrative). Only its SHIP counts: an error or an answer without a verdict is run
+      again, never read as SHIP.
+    - **No breaking round, at any level** (owner decision, 16/10/2026). Nobody breaks
+      production code to grade the tests; the reviewer judges test strength by reading
+      each test against its criterion and by the suite it reproduced.
+    - **Locks (mandatory).** A diff that touches a sensitive path (auth, payment,
+      secrets, migrations, `infra/`, CI and `.github/workflows/`, a public contract or
+      API, user data or PII) is R2, whatever level the card states. The reviewer may
+      raise the level (R0 → R1, R1 → R2), recording it on the card, and never lowers
+      it. In doubt between two levels, the higher one wins. An R0 that changes
+      production code becomes R1. A red gate never passes, at any level (rule 11).
+    - The AgenFK flow has four steps: TODO → IMPLEMENT (or IN_PROGRESS) → REVIEW →
+      DONE. The exit criteria of REVIEW say what each level demands, and leaving
+      REVIEW runs the project's `verifyCommand`. With the seal on, the main session
+      seals the HEAD that got SHIP (`squad-seal record`) before the merge.
 
 ## Response modes
 

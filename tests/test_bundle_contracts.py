@@ -77,15 +77,18 @@ class ContractTests(unittest.TestCase):
         # Rule 3: the parallel fronts ceiling is six, not four.
         self.assertIn('Ceiling ~6 fronts.', rules)
         self.assertNotRegex(rules, r'~4 fronts')
-        # Rule 4 and the table: the review has no mutation step.
+        # Rule 4 and the table: the review has no mutation step, and since flow 2.0.0 (card
+        # 7efbdef5) it is one REVIEW step whose depth the card's risk level sets (rule 15).
         self.assertNotIn('MUTATE', rules)
-        self.assertIn('REVIEW / ADVERSARIAL / VERIFY', rules)
-        self.assertRegex(rules, r'REVIEW, ADVERSARIAL and VERIFY go to the\s+`verifier`')
-        # Rule 4: the 2-round cap hands the owner the how, never the whether (rule 11).
+        self.assertNotIn('ADVER' + 'SARIAL', rules)
+        self.assertIn('REVIEW by risk level (rule 15, no breaking round)', rules)
+        self.assertRegex(rules, r'REVIEW of an R1 or R2 card \(rule 15\) goes to the\s+`verifier`')
+        # Rule 4: the round cap, by level, hands the owner the how, never the whether (rule 11).
         rule4 = re.search(r'^4\. \*\*Whoever writes does not approve\.\*\*(.+?)(?=^\d+\. |\Z)', rules, re.M | re.S)
         self.assertIsNotNone(rule4)
         body4 = ' '.join(rule4[1].split())
-        self.assertIn('at most 2 rounds per card; after that the owner decides how to fix it', body4)
+        self.assertIn('R1 one round (two at most), R2 three at most', body4)
+        self.assertIn('still open after the third goes to the owner, who decides how to fix it', body4)
         self.assertIn('never whether to ship it with the defect (rule 11)', body4)
         self.assertNotIn("it is the owner's decision", body4)
         # Rule 11: a red gate is work; no PR goes in with a defect or a failure.

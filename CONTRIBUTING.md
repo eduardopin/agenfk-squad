@@ -108,6 +108,7 @@ python3 tests/test_watch.py
 python3 tests/test_vendor.py
 python3 tests/test_agents.py
 python3 tests/test_heartbeat.py
+python3 tests/test_flow.py
 python3 -m py_compile hooks/*.py skills/session-context/scripts/session_context.py
 bash -n install.sh
 ```
@@ -118,7 +119,9 @@ scripts as subprocesses, and asserts on what they print. It prints `ok` per
 test and exits non-zero on the first failure. `test_vendor.py` checks
 `skills/vendor/` against its `LOCK` and runs `install.sh` on a temporary copy
 of the repository. `test_agents.py` checks that every file in `agents/` has
-the six standing-order sections, in order. CI runs the same commands, plus a
+the six standing-order sections, in order. `test_flow.py` checks that the
+flow has its four steps, criteria within 800 characters and the risk levels
+in REVIEW. CI runs the same commands, plus a
 grep for private home paths, on Python 3.10, 3.12 and 3.14.
 
 ## Proposing a watcher rule

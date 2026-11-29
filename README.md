@@ -142,8 +142,10 @@ Three layers, each doing one job:
 | **Watcher hooks** | The context budget, the dispatch limits, the merge queue | A dispatch from a session that is too heavy; a merge out of turn; a looping sub-session |
 
 The flow that ties the layers together ships in
-[`flows/squad-delivery.json`](flows/squad-delivery.json): each step names the
-agent that owns it and the evidence `agenfk verify` has to carry.
+[`flows/squad-delivery.json`](flows/squad-delivery.json), in four steps
+(TODO → IMPLEMENT → REVIEW → DONE): each step names the agent that owns it and
+the evidence `agenfk verify` has to carry, and the card's risk level (R0, R1 or
+R2) sets what REVIEW demands.
 [docs/agenfk-integration.md](docs/agenfk-integration.md) has the full table.
 
 ## The agents
@@ -154,8 +156,8 @@ agent that owns it and the evidence `agenfk verify` has to carry.
 | `github` | Maps who is in which worktree and branch, plans parallel fronts over disjoint files, proposes the merge train | Worktree claims only | Sonnet |
 | `developer` | Turns exactly one card into code, on its own branch and worktree | Yes | Sonnet |
 | `frontend` | Interface, components, design systems, motion, visual pieces, with a measured quality floor | Yes | inherit |
-| `tester` | Writes the card's tests and proves by mutation that each one can fail | Test files only | Sonnet |
-| `verifier` | Independent review in a clean context: REVIEW, ADVERSARIAL, MUTATE, VERIFY. Returns `SHIP`, `FIX_FIRST` or `REJECT` | No | Sonnet |
+| `tester` | Regression and coverage cards, and in R2 the tests the verifier asks for | Test files only | Sonnet |
+| `verifier` | Independent review in a clean context at REVIEW, scaled by risk level: adversarial cases on the diff (R1), up to three rounds and a cross-review by another model (R2). Returns `SHIP`, `FIX_FIRST` or `REJECT` | No | Sonnet |
 | `infra` | Terraform, CI/CD, Dockerfiles. Stops at `plan` | Yes, never `apply` | inherit |
 | `finops` | Prices a cloud design line by line; measures token spend per card and model, and CI minutes per job | No | Sonnet |
 | `finance` | Unit economics, pricing, margin, break-even | No | inherit |

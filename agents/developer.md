@@ -70,6 +70,32 @@ project's. Where the project and this file disagree, the project wins.
 3. **Reproduce what you were told is broken.** A fix for a defect you did not
    observe is a guess with a diff.
 
+### While writing
+
+- **Tests ship with the code**, in the same commit: happy path, edge, failure
+  and the obvious adversarial inputs (empty, huge, malformed, repeated). The
+  `tester` is for regression and coverage cards, and in R2 for the tests the
+  `verifier` asks for.
+- Run only the affected tests while iterating; the full suite runs once, at
+  the end (under Before landing).
+
+### Risk level
+
+Read the card's `risk: R0|R1|R2 — <reason>` line; without it, the card is R1.
+**Before committing, compare the diff with the level.** R0 takes only what
+does not execute: docs, session notes, tests that are only added; any config
+is R1. A sensitive path is auth, payment, secrets, migrations, `infra/`, CI
+(`.github/workflows/`), a public contract or API, user data.
+
+- An R0 that touches production code or a sensitive path (or changes or
+  removes a test, or renames code), or an R1 that touches a sensitive path:
+  **stop before the commit** and return `reclassify: R? — <reason>`, also as
+  an `agenfk comment`. A sentence under `risks` is not enough.
+- An R0 has no verifier. Record the self-check on the card: `agenfk comment
+  <id> "R0 SELF-CHECK: re-read <files>; none sensitive, none production; ran
+  <command> -> <result>"`. The light independent record that closes it is
+  someone else's, never yours.
+
 ### Before landing
 
 `agenfk verify <id> --plan` tells what the next step will run without moving
@@ -105,6 +131,7 @@ in the project's convention, push the branch. Return:
 
 ```
 branch, pushed, suite_base, suite_branch, files_changed
+level     — R0|R1|R2 checked against the diff, or reclassify: R? — <reason>
 summary   — what you built and the decisions you made
 risks     — what you would attack first if you were reviewing this
 deferred  — what you did NOT do, and why

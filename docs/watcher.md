@@ -244,7 +244,9 @@ is checked:
    letters, digits, `_` and `-`) is handed to `agenfk`. Anything else, such as
    `$ID` or `--`, passes and is logged.
 2. If the step is one of `SQUAD_REVIEW_STEPS` (default
-   `REVIEW,ADVERSARIAL`) and no reviewer dispatch for that card
+   `REVIEW,ADVERSARIAL`: the review step of the four-step flow, plus the
+   attack step of flow 1.0.0 for a project still on that version) and no
+   reviewer dispatch for that card
    has been recorded **since the card entered that step** (and within the
    last `SQUAD_REVIEW_MEMORY_DAYS`, 14), the call is denied with
    `REVIEW REQUIRED`. One dispatch unlocks one review step: the next review
@@ -367,12 +369,14 @@ guards against, above.
 
 An empty `SQUAD_REVIEW_STEPS` turns the gate off.
 
-`HEAVY_REVIEW` is not in the default. The flow gives that step to the main
-session, whose review is `squad-review`: a different model, run through Bash,
-not an `Agent`/`Task` dispatch. The gate only counts dispatches, so gating the
-step would deny every `agenfk verify` on it with nothing the session could do
-to unlock it. A project whose flow does dispatch a reviewer on `HEAVY_REVIEW`
-can name it: `SQUAD_REVIEW_STEPS=REVIEW,ADVERSARIAL,HEAVY_REVIEW`.
+In the four-step flow (2.0.0) the cross-review by another model,
+`squad-review`, runs inside REVIEW, and the `verifier` dispatch of an R1 or R2
+card is what unlocks that step. Flow 1.0.0 had a separate `HEAVY_REVIEW` step,
+which is not in the default: the main session runs `squad-review` there, a
+different model through Bash, not an `Agent`/`Task` dispatch, so gating it would
+deny every `agenfk verify` on it with nothing the session could do to unlock it.
+A project whose flow does dispatch a reviewer on such a step can name it:
+`SQUAD_REVIEW_STEPS=REVIEW,ADVERSARIAL,HEAVY_REVIEW`.
 
 ## The soft stop
 

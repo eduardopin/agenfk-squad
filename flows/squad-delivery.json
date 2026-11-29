@@ -1,6 +1,6 @@
 {
   "name": "Squad Delivery",
-  "description": "Delivery flow for the agenfk-squad agents (https://github.com/eduardopin/agenfk-squad), in four steps: TODO -> IMPLEMENT -> REVIEW -> DONE. The card's risk level (R0, R1 or R2) sets what REVIEW demands, so a typo does not pay for the gate of a migration. Each step names the agent that owns it and the evidence `agenfk verify` must carry. No step breaks production code to grade the tests (owner decision, 16/10/2026). Whoever writes does not approve, and only the main session advances the card.",
+  "description": "Delivery flow for the agenfk-squad agents (https://github.com/eduardopin/agenfk-squad), in four steps: TODO -> IMPLEMENT -> REVIEW -> DONE. The card's risk level (R0, R1 or R2) sets what REVIEW demands, so a typo does not pay for the gate of a migration. Each step names the agent that owns it and the evidence `agenfk verify` must carry. No step breaks production code to grade the tests (owner decision). Whoever writes does not approve, and only the main session advances the card.",
   "author": "eduardopin",
   "version": "2.0.0",
   "steps": [

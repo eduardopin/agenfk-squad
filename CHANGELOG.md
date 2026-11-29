@@ -29,7 +29,7 @@ All notable changes to this project are recorded here. The project follows
   round; Medium, Low and Minor become cards grouped by cause. REVIEW is left
   only on an independent SHIP with no Critical or High open; the round limit
   never allows DONE. No level breaks production code to grade the tests (the
-  owner decision of 16/10/2026 stands).
+  owner decision stands).
 - The card's tests ship with the code, from `developer`. `tester` takes
   regression and coverage cards, and in R2 the tests the verifier asks for.
 - `CLAUDE.md` gains rule 15 (risk level, locks, the cross-review of R2 and the

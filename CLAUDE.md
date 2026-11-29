@@ -185,7 +185,7 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
       will become the PR; card, branch and acceptance criteria, never the implementer's
       narrative). Only its SHIP counts: an error or an answer without a verdict is run
       again, never read as SHIP.
-    - **No breaking round, at any level** (owner decision, 16/10/2026). Nobody breaks
+    - **No breaking round, at any level** (owner decision). Nobody breaks
       production code to grade the tests; the reviewer judges test strength by reading
       each test against its criterion and by the suite it reproduced.
     - **Locks (mandatory).** A diff that touches a sensitive path (auth, payment,

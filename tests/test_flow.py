@@ -45,7 +45,7 @@ REVIEW_PHRASES = (
     "makes it R2",                       # R1 that keeps a High escalates
     "up to 3 rounds",                    # R2 round budget
     "squad-review",                      # the R2 cross-review is the heavy review
-    "No breaking round",                 # owner decision, 16/10/2026
+    "No breaking round",                 # owner decision
     "CLAUDE.md rule 15",
     "another model family",
     "Only Critical and High open a round",

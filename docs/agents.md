@@ -159,7 +159,7 @@ The card's own tests ship with the code, from `developer`. The tester takes
 what is left: regression, coverage, and in an R2 card the tests the
 `verifier` asks for. Happy path, edges and failures; a defect found by running
 the system becomes a regression test. The flow has no round that breaks
-production code to grade the tests (owner decision, 16/10/2026).
+production code to grade the tests (owner decision).
 
 - **Dispatch when:** a defect needs a regression test; coverage needs to rise;
   the `verifier` of an R2 card asks for tests.

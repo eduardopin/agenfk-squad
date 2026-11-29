@@ -41,11 +41,11 @@ RULES = [
 
     (r"\b(revisao independente|verificar a branch|verificador|mutacao|mutation|antes do pr|antes de abrir o pr|pode mergear|esta pronto para merge"
      r"|independent review|verify the branch|verifier|before the pr|before opening the pr|can i merge|ready to merge)",
-     "verification -> `verifier` agent (clean context, mutation, SHIP/FIX_FIRST/REJECT)."),
+     "verification -> `verifier` agent for R1/R2 cards (clean context; rounds and mutation set by the card's risk level; SHIP/FIX_FIRST/REJECT)."),
 
     (r"\b(escrever testes|escreva testes|cobertura|teste de regressao|testes do card|falta teste"
      r"|write tests|coverage|regression test|tests for the card|card'?s tests|missing tests?)",
-     "tests -> `tester` agent (Sonnet; proof by mutation; records with `agenfk log-test`)."),
+     "tests -> `tester` agent for regression, coverage and R2 tests the verifier asks for (Sonnet; proof by mutation; records with `agenfk log-test`); the card's own tests ship with the code."),
 
     (r"\b(worktree|pilha de pr|stack de pr|mergear|merge\b|rebase|branch(es)? (aberta|morta|orfa)|paraleliz|em paralelo|varias sessoes|quem esta onde|o que esta aberto"
      r"|pr stack|stacked prs?|(open|dead|stale|orphan(ed)?) branch(es)?|paralleli[sz]|in parallel|several sessions|multiple sessions|who is where|what is open|what's open)",

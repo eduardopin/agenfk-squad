@@ -159,31 +159,27 @@ sequenceDiagram
     participant P as product
     participant G as github
     participant D as developer
-    participant T as tester
     participant V as verifier
 
     O->>M: "start the CSV export feature"
     Note over M: router hint: product
     M->>P: brief: goal, repo
     P->>A: create cards in TODO
-    P-->>M: cards, acceptance criteria, dependencies
+    P-->>M: cards, acceptance criteria, risk R1, dependencies
     M->>G: two cards will run in parallel
     G-->>M: map: worktree, branch, card; disjoint files
     M->>D: card id, branch, worktree, files
     W-->>M: (PreToolUse) dispatch allowed
     D->>A: agenfk gatekeeper --item-id
-    D-->>M: commits, suite result
+    D-->>M: commits with their tests, suite result
     M->>A: agenfk verify (IMPLEMENT evidence)
-    M->>T: card id, branch
-    T-->>M: tests added, each shown to fail
-    M->>A: agenfk verify (TEST evidence)
     M->>V: card id, branch (no narrative)
-    V-->>M: FIX_FIRST: 2 findings
+    V-->>M: FIX_FIRST: 2 High findings, 1 Medium for a card
     M->>D: only the findings
     D-->>M: fixes
     M->>V: card id, branch
     V-->>M: SHIP
-    M->>A: agenfk verify (REVIEW ... VERIFY)
+    M->>A: agenfk verify (REVIEW evidence, closes the card)
     M->>G: open the PR
     M->>W: squad-turn request 42
     W-->>M: the turn is yours
@@ -203,7 +199,7 @@ re-measures. Three things can then change the picture:
   13 onward under `## Next step`, and stops. `squad-switch.py` clears the pane;
   the fresh session reads the handoff, checks it against git, and continues
   at step 13 with 40k of context instead of 600k.
-- **Another session holds the merge turn** at step 23. The merge is denied,
+- **Another session holds the merge turn** at step 20. The merge is denied,
   this session joins the queue and moves to the next card. When `MERGE TURN`
   arrives it syncs with main once and merges.
 

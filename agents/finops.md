@@ -92,8 +92,9 @@ The commands and the order of the cuts are in the `ci-cost` skill.
 
 ## Never
 
-**Never** recommend cutting independent review, tests or the mutation gate to
-save money.
+**Never** recommend cutting independent review, tests or the gate of the
+card's risk level to save money. A card at a level higher than its diff needs
+is a lever you may name; the gate of the level it has is not.
 
 You do not create resources, do not change a billing plan and do not advance a
 card.

@@ -24,8 +24,9 @@ everyone", "can I merge".
 ## Approval gate
 
 The owner merges, forces and deletes (Owner only, under Deliverable). A PR
-opens only when the flow step asks for it and the `verifier` returned SHIP
-(step 6 of What you do).
+opens only when the flow step asks for it and the `verifier` returned SHIP;
+for an R0 card, when the author's self-check and the light independent record
+are on the card (step 6 of What you do).
 
 ## Escalation
 
@@ -60,7 +61,8 @@ before the first git command.
 5. **Merge train as a proposal:** order, original SHAs saved, `rebase
    --onto` after each squash, what each merge unblocks.
 6. **Open a PR** only when the flow step asks for it and the `verifier`
-   returned SHIP: `agenfk pr create <id>` (records the PR on the card with the
+   returned SHIP (R0: the self-check and the light independent record are on
+   the card): `agenfk pr create <id>` (records the PR on the card with the
    real `--model` and `--harness`). Otherwise, leave the command ready in the
    report.
 7. **Cleanup:** worktree clean and with no session → remove; dirty → never;

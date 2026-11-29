@@ -33,6 +33,32 @@ MAX_CRITERION = 800
 REMOVED = ["ADVER" + "SARIAL", "MU" + "TATE", "VER" + "IFY"]
 # The watcher's configurable default, as the docs state it: a setting, not a route.
 WATCHER_DEFAULTS = ("`REVIEW," + REMOVED[0] + "`", "SQUAD_REVIEW_STEPS=REVIEW," + REMOVED[0] + ",HEAVY_REVIEW")
+# Each phrase carries one lock of the REVIEW step; losing any of them changes
+# what a level demands, so each one is required word for word.
+REVIEW_PHRASES = (
+    "R0", "R1", "R2", "verifyCommand",
+    "whatever the card says",            # a sensitive path is R2 regardless
+    "never lower",                       # the level only goes up
+    "in doubt, the higher one",
+    "a changed test is R1",              # R0 is only docs and added tests
+    "2 at most",                         # R1 round budget
+    "makes it R2",                       # R1 that keeps a High escalates
+    "up to 3 rounds",                    # R2 round budget
+    "squad-review",                      # the R2 cross-review is the heavy review
+    "No breaking round",                 # owner decision, 16/10/2026
+    "CLAUDE.md rule 15",
+    "another model family",
+    "Only Critical and High open a round",
+    "Medium and below become cards",
+    "an independent SHIP",               # exit needs a reviewer who is not the author
+    "no Critical or High open",
+    "the round limit never allows DONE",
+    "goes to the owner",                 # High open after R2 round 3
+)
+CLAUDE_MD = os.path.join(ROOT, "CLAUDE.md")
+# Rule 15's locks in CLAUDE.md, matched with whitespace collapsed.
+RULE15_PHRASES = ("the higher one wins", "never lowers it", "whatever level the card states",
+                  "No breaking round, at any level")
 
 
 def load(path=FLOW):
@@ -58,8 +84,7 @@ def flow_problems(flow):
         if anchor != (s.get("name") in ("TODO", "DONE")):
             problems.append(f"{s.get('name')}: isAnchor is {anchor}")
     review = next((s.get("exitCriteria", "") for s in steps if s.get("name") == "REVIEW"), "")
-    for needle in ("R0", "R1", "R2", "never lower", "in doubt", "Critical and High", "verifyCommand",
-                   "No breaking round"):
+    for needle in REVIEW_PHRASES:
         if needle not in review:
             problems.append(f"REVIEW criterion does not mention {needle!r}")
     todo = next((s.get("exitCriteria", "") for s in steps if s.get("name") == "TODO"), "")
@@ -102,6 +127,27 @@ def test_the_checker_refuses_a_review_without_the_locks():
     flow = load()
     flow["steps"][2]["exitCriteria"] = flow["steps"][2]["exitCriteria"].replace("R0", "RX")
     assert flow_problems(flow) == ["REVIEW criterion does not mention 'R0'"], flow_problems(flow)
+
+
+def test_the_checker_refuses_a_review_missing_any_lock_phrase():
+    for needle in REVIEW_PHRASES:
+        flow = load()
+        crit = flow["steps"][2]["exitCriteria"]
+        flow["steps"][2]["exitCriteria"] = crit.replace(needle, "x" * len(needle))
+        assert f"REVIEW criterion does not mention {needle!r}" in flow_problems(flow), needle
+
+
+def rule15_problems(text):
+    flat = " ".join(text.split())
+    return [p for p in RULE15_PHRASES if p not in flat]
+
+
+def test_claude_md_rule_15_keeps_its_locks():
+    with open(CLAUDE_MD, encoding="utf-8") as fh:
+        text = fh.read()
+    assert rule15_problems(text) == [], rule15_problems(text)
+    for p in RULE15_PHRASES:
+        assert rule15_problems(text.replace(p.split()[-1], "x")) != [], p
 
 
 def test_the_checker_refuses_a_todo_without_the_risk_line():

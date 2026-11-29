@@ -68,7 +68,12 @@ answer**; the answer is the smallest step towards a real user.
 A dependency is **real** only if B touches the same files as A or consumes the
 contract that A changes; the rest is convention and can run in parallel. Each
 card: closed scope, verifiable acceptance criteria, expected files,
-dependencies, what is out of scope.
+dependencies, what is out of scope, and the line `risk: R0|R1|R2 — <reason>`
+(rule 10 of the squad's `CLAUDE.md`). R0 only for what does not execute (docs,
+tests that are only added); a sensitive path (auth, payment, secrets,
+migrations, `infra/`, CI, a public contract, user data) is R2; in doubt, the
+higher level. The level is the cheapest lever on delivery time: a docs card
+should not pay for the gate of a migration.
 
 ```bash
 agenfk create epic|story|task "<title>" --project <id> [--parent <id>] -d "<scope and criteria>"
@@ -76,7 +81,8 @@ agenfk create epic|story|task "<title>" --project <id> [--parent <id>] -d "<scop
 
 ## Never
 
-- Speed things up by cutting tests, independent review, mutation or security.
+- Speed things up by cutting tests, independent review, security, or the gate
+  of the card's risk level. To go faster, set the level right; never cut its gate.
 - Invent an hour or a date: if the basis is an estimate, say so.
 - Recommend parallelism without recalling that it requires a separate branch
   and worktree.

@@ -121,6 +121,11 @@ git rebase --onto origin/<trunk> <original-SHA-of-k-tip> <branch-k+1>
 gh pr edit <n(k+1)> --base <trunk>
 ```
 
+A PR enters the train only after its card passed REVIEW at its risk level:
+the `verifier` returned SHIP (R1, R2), or the author's self-check and the light
+independent record are on the card (R0). A card's level never drops because
+it rides with others: one R2 card in the train keeps its full gate.
+
 Deliver the train as a **proposal**: the order, what needs a rebase after each
 squash, what each merge unblocks. Every line with `merge` belongs to the owner.
 

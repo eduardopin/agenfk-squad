@@ -19,12 +19,12 @@ is advice; an agent with no `Edit` and no `Write` cannot edit files. Read the
 | Agent | Flow step | Tools | Writes? | Model |
 |---|---|---|---|---|
 | [`product`](#product) | TODO | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (creates cards through `agenfk`) | inherit |
-| [`github`](#github) | before IMPLEMENT, at VERIFY | Read, Grep, Glob, Bash, Write | Worktree claims only | inherit |
+| [`github`](#github) | before IMPLEMENT, after REVIEW | Read, Grep, Glob, Bash, Write | Worktree claims only | inherit |
 | [`developer`](#developer) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash | Yes | inherit |
 | [`frontend`](#frontend) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch | Yes | inherit |
 | [`infra`](#infra) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash | Yes, stops at `plan` | inherit |
-| [`tester`](#tester) | TEST | Read, Grep, Glob, Edit, Write, Bash | Test files only | Sonnet |
-| [`verifier`](#verifier) | REVIEW, ADVERSARIAL, MUTATE, VERIFY | Read, Grep, Glob, Bash | No | Sonnet |
+| [`tester`](#tester) | regression and coverage cards; R2 at REVIEW | Read, Grep, Glob, Edit, Write, Bash | Test files only | Sonnet |
+| [`verifier`](#verifier) | REVIEW (R1, R2) | Read, Grep, Glob, Bash | No | Sonnet |
 | [`finops`](#finops) | before a stack or cloud decision | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | inherit |
 | [`finance`](#finance) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | inherit |
 | [`gtm`](#gtm) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (drafts only) | inherit |
@@ -86,7 +86,8 @@ readable, proposes the merge train, and cleans up what died.
 - **Returns:** the map (session → worktree → branch → card → PR), the table of
   fronts, the path of each worktree, the proposed merge order.
 - **Never:** merges, force-pushes, applies or deploys. It opens a PR only when
-  the flow asks for one and the `verifier` returned `SHIP`.
+  the flow asks for one and the `verifier` returned `SHIP` (R0: the author's
+  self-check and the light independent record are on the card).
 - **Uses:** the `parallel-git` skill.
 
 ## developer
@@ -94,12 +95,15 @@ readable, proposes the merge train, and cleans up what died.
 **Turns exactly one card into code.**
 
 One card, one branch, one worktree, with the project's suite as the gate.
+The card's tests ship with the code, in the same commit, each shown to fail
+once; before committing, the diff is checked against the card's risk level.
 
 - **Dispatch when:** a card with clear scope and acceptance criteria needs to
   become code. In parallel, one agent per card, when the cards touch disjoint
   files.
-- **Returns:** files changed, a summary, risks, what was deferred, and the
-  suite result as it ran.
+- **Returns:** files changed, the risk level checked against the diff (or a
+  request to reclassify), a summary, risks, what was deferred, and the suite
+  result as it ran.
 - **Never:** opens a PR, merges, or touches infrastructure, CI, migrations or
   dependencies. Those belong to `infra` or need the owner.
 
@@ -138,14 +142,16 @@ design before it becomes code: cost, IAM, network, persistence, rollback.
 
 ## tester
 
-**Writes the card's tests and proves each one can fail.**
+**Writes tests and proves each one can fail.**
 
-Happy path, edges and failures. For every new test it mutates the production
-code the test targets, watches the test go red, and restores the code. A
-defect found by running the system becomes a regression test.
+The card's own tests ship with the code, from `developer`. The tester takes
+what is left: regression, coverage, and in an R2 card the tests the
+`verifier` asks for. For every new test it mutates the production code the
+test targets, watches the test go red, and restores the code. A defect found
+by running the system becomes a regression test.
 
-- **Dispatch when:** after every implementation; a defect needs a regression
-  test; coverage needs to rise.
+- **Dispatch when:** a defect needs a regression test; coverage needs to rise;
+  the `verifier` of an R2 card asks for tests.
 - **Returns:** the tests added, the suite result, and for each test the
   mutation that made it fail. Logged on the card.
 - **Never:** edits anything but test files. If the code is wrong, it reports;
@@ -155,20 +161,24 @@ defect found by running the system becomes a regression test.
 
 **Independent reviewer, read-only, in a clean context.**
 
-Judges a card's branch against its acceptance criteria. Runs the suite itself,
-mutates production code to prove the tests fail, hunts for regressions, broken
-integration and security flaws.
+Judges a card's branch against its acceptance criteria, at the depth the
+card's risk level sets. Runs the suite itself, mutates production code to
+prove the tests fail, tries adversarial cases, hunts for regressions, broken
+integration and security flaws. It may raise the level, never lower it.
 
-- **Dispatch when:** REVIEW, ADVERSARIAL, MUTATE and VERIFY of any flow;
-  before every PR; whenever the one asking for approval is the one who wrote
-  the code.
+- **Dispatch when:** REVIEW of an R1 or R2 card; before every PR of one;
+  whenever the one asking for approval is the one who wrote the code. An R0
+  card does not dispatch it.
 - **Brief with:** the card id and the branch. **Not** the implementer's
   account of the work.
-- **Returns:** `SHIP`, `FIX_FIRST` or `REJECT`, with blockers, warnings, the
-  suite as reproduced, mutation results and integration results.
+- **Returns:** `SHIP`, `FIX_FIRST` or `REJECT`, with the round, the level,
+  blockers (Critical and High only), the Medium and lower findings grouped by
+  cause for cards, the suite as reproduced, mutation results and integration
+  results.
 - **Never:** fixes what it finds. It has no `Edit` and no `Write`.
-- **Cap:** two `FIX_FIRST`/`REJECT` rounds per card; the watcher denies a
-  seventh reviewer dispatch on the same card.
+- **Cap:** by level, one round for R1 (two at most) and three for R2; an R1
+  with a Critical or High open after its second round becomes R2. The watcher
+  denies a seventh reviewer dispatch on the same card.
 
 ## finops
 

@@ -63,18 +63,30 @@ verdicts:
 | `FIX_FIRST` | Specific defects, each tied to a file and line; back to the implementer |
 | `REJECT` | The approach is wrong; back to the implementer or to `product` |
 
-`FIX_FIRST` and `REJECT` loop at most **two rounds**. After that, the decision
-is the owner's. Without the cap, a reviewer and an implementer will trade
-findings for as long as the budget lasts, which is how one card came to be
-reviewed five times.
+How deep the review goes depends on the card's **risk level**. R0 (docs,
+tests that are only added) closes on the author's self-check plus a light
+independent record. R1, the default, gets one verifier round (two at most)
+with adversarial cases and mutation on the lines of the diff. R2 (auth, money,
+migrations, infra, CI, public contracts, user data) gets up to three rounds,
+the full mutation budget and a cross-review by a model of another family. A
+sensitive path in the diff makes the card R2 whatever it says, and the
+reviewer only ever raises the level.
 
-The `tester` applies the same idea to tests: a test that has never been seen
-to fail proves nothing, so each new test is shown red by mutating the code it
-targets.
+Only Critical and High findings open a new round; Medium and below become
+cards grouped by cause. An R1 with a Critical or High still open after its
+second round becomes R2; one still open after the third round is the owner's
+decision. Without the cap, a reviewer and an implementer will trade findings
+for as long as the budget lasts, which is how one card came to be reviewed
+five times.
+
+The `developer` and the `tester` apply the same idea to tests: a test that
+has never been seen to fail proves nothing, so each new test is shown red by
+mutating the code it targets.
 
 *Enforced by:* the `tools:` line of `agents/verifier.md`; the reviewer cap in
 the watcher (`SQUAD_MAX_REVIEWS`, a seventh reviewer on the same card is
-denied); the REVIEW, ADVERSARIAL and MUTATE steps of the flow.
+denied); the REVIEW step of the flow, whose exit criteria state what each
+risk level demands.
 
 ## 3. Context is a budget
 

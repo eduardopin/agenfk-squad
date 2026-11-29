@@ -36,6 +36,7 @@ All of these are standard AgenFK CLI commands. The squad adds none.
 | `agenfk gatekeeper --item-id <id>` | `developer`, `frontend`, `infra`, `tester` | Before the first edit |
 | `agenfk comment <id>` | every agent | Recording a result, a pause, a finding |
 | `agenfk log-test <id>` | `tester` | Recording the suite result |
+| `agenfk review brief <id>` / `agenfk review record <id>` | the light reviewer of an R0 card | Recording an independent review that is not the author's |
 | `agenfk verify <id> --evidence "..."` | **main session only** | Advancing a step |
 | `agenfk tokens` | `finops`, `context` | Cost per card, project and model |
 
@@ -46,42 +47,57 @@ still commit its work and comment on its card before returning.
 ## The Squad Delivery flow
 
 [`flows/squad-delivery.json`](../flows/squad-delivery.json) is an AgenFK flow
-in the format of the community registry. Its steps line up with the agents.
+in the format of the community registry. It has four steps, and the card's
+**risk level** sets what the review step demands.
 
 | Step | Owner | AgenFK command | Evidence `agenfk verify` must carry |
 |---|---|---|---|
-| **TODO** | `product` (plus `github` for parallel work) | `agenfk create`, `agenfk verify` | Acceptance criteria as written on the card; for parallel work, the worktree path and branch |
-| **IMPLEMENT** | `developer`, `frontend` or `infra` | `agenfk gatekeeper --item-id <id>` before editing | Branch, commit SHAs, the suite command and its result, anything left out |
-| **TEST** | `tester` | `agenfk gatekeeper`, `agenfk log-test` | Tests added, suite result, and for each new test the mutation that made it fail |
-| **REVIEW** | `verifier` | `agenfk comment` with the verdict | `SHIP`/`FIX_FIRST`/`REJECT`, the suite as run by the verifier, findings and their resolution |
-| **ADVERSARIAL** | `verifier`, fresh session | `agenfk comment` | Each attack tried and what happened; the verdict |
-| **MUTATE** | `verifier` | `agenfk comment` | Mutations applied, killed versus survived, tests added for survivors, a clean tree |
-| **VERIFY** | main session | `agenfk verify`, `agenfk tokens` | Criterion-by-criterion table (criterion, command, observed result), PR URL, token cost |
-| **DONE** | | | The server runs the project's `verifyCommand` |
+| **TODO** | `product` (plus `github` for parallel work) | `agenfk create`, `agenfk verify` | Acceptance criteria and the `risk: R0\|R1\|R2 — <reason>` line as written on the card; for parallel work, the worktree path and branch |
+| **IMPLEMENT** | `developer`, `frontend` or `infra` | `agenfk gatekeeper --item-id <id>` before editing | Branch, commit SHAs, the tests that ship with the code, the suite command and its result, the diff checked against the risk level, anything left out |
+| **REVIEW** | by level: author plus a light independent record (R0), `verifier` (R1, R2) | `agenfk review brief` / `agenfk review record` (R0), `agenfk comment` with the verdict (R1, R2) | R0: the self-check and the record. R1/R2: `SHIP`/`FIX_FIRST`/`REJECT`, the suite as run by the verifier, adversarial cases, mutation results, findings and their resolution; R2 also the cross-review by another model family |
+| **DONE** | | | Leaving REVIEW runs the project's `verifyCommand` |
+
+| Level | When | REVIEW demands |
+|---|---|---|
+| **R0** | Only when declared, and only what does not execute: docs, session notes, tests that are only added. Any config, a changed or removed test and renamed code are R1 | The author's self-check on the card (diff re-read, every file confirmed as docs or an added test, what it touched run) plus a light independent record by another model in a clean context. No verifier, no mutation, no adversarial cases |
+| **R1** | The default, and any card without a `risk:` line | The `verifier` in one round (two at most), with adversarial cases and mutation on the lines of the diff. Medium findings become cards |
+| **R2** | Security, money, auth, contract or public API, migration, infra, CI, user data | Up to three rounds, the full mutation budget and a cross-review by a model of another family |
+
+The locks hold at every level: a diff in a sensitive path is R2 whatever the
+card says; the reviewer raises the level and never lowers it; in doubt, the
+higher level wins; an R0 that changes production code becomes R1. Only
+Critical and High findings, of review or of mutation, open a new round; Medium,
+Low and Minor become cards grouped by cause. The full rule is rule 10 of
+[`CLAUDE.md`](../CLAUDE.md).
 
 On every successful `agenfk verify`, AgenFK returns the **next** step's exit
 criteria as work instructions. Because those criteria name the agent, the main
 session is told which agent to dispatch next by the board itself, not by its
 memory of this document.
 
-### Why the steps are in this order
+### Why four steps and a level
 
-- **TEST before REVIEW.** The verifier reviews code that already has tests, so
-  it can spend its attention on whether the tests prove the right thing.
-- **ADVERSARIAL separate from REVIEW.** A review confirms the change does what
-  the card says. An adversarial pass tries to make it do something else. Asked
-  to do both at once, a reviewer does the first and calls it the second.
-- **MUTATE last among the checks.** Mutation is the slowest check and the one
-  most worth skipping when the earlier ones already failed.
-- **VERIFY by the main session.** The session that advances the card must
-  hold the evidence itself. It did not write the code and did not review it;
-  it checks that each criterion maps to something that was run.
+- **A step is a fixed cost per card.** Each one is an `agenfk verify`, a piece
+  of evidence and often a sub-session with another model. On a docs card that
+  is all cost and no finding. The level puts the cost where the risk is.
+- **The checks did not go away, they moved into the diff.** What adversarial
+  cases and mutation catch lives in the changed lines. R1 keeps both, in one
+  verifier round; R2 keeps the whole gate.
+- **Tests ship with the code.** A separate test step meant a second session
+  re-reading the change to write what the implementer already knew. The
+  `developer` writes the card's tests and shows each one red once; `tester`
+  takes regression and coverage cards, and in R2 the tests the verifier asks for.
+- **The main session still checks.** It did not write the code and did not
+  review it; before `agenfk verify` it maps each criterion to something that
+  was run, and only `github` opens the PR, after SHIP (R0: after the self-check
+  and the record).
+- **Raising is cheap, lowering is dangerous.** A level set too high costs a
+  round; set too low it lets a defect through in auth or money. That is why the
+  reviewer only raises it and a sensitive path is R2 without discussion.
 
-A shorter flow is fine for a small project. Drop ADVERSARIAL and MUTATE and
-the agents still work: `CLAUDE.md` routes any of REVIEW, ADVERSARIAL, MUTATE
-and VERIFY to the `verifier` when the active flow has them. With AgenFK's
-default flow (`TODO → IN_PROGRESS → REVIEW → TEST → DONE`) `developer` takes
-IN_PROGRESS, `verifier` takes REVIEW and `tester` takes TEST.
+With AgenFK's default flow (`TODO → IN_PROGRESS → REVIEW → TEST → DONE`) the
+agents still work: `developer` takes IN_PROGRESS, `verifier` takes REVIEW at the
+card's level and `tester` takes TEST.
 
 ## Setting it up
 
@@ -149,7 +165,7 @@ project has active. The agents match on step **names**:
 | `TODO` | `product` |
 | `IMPLEMENT`, `IN_PROGRESS` | `developer` (or `frontend`, `infra`) |
 | `TEST` | `tester` |
-| `REVIEW`, `ADVERSARIAL`, `MUTATE`, `VERIFY` | `verifier` |
+| `REVIEW` | `verifier` (R1, R2), or the author plus a light independent record (R0) |
 
 A step with another name is handled by the main session following that step's
 exit criteria, unless your project's `CLAUDE.md` maps it to an agent.

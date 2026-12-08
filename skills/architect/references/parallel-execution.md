@@ -31,6 +31,27 @@ Only literals and `/**` prefixes are supported in paths. Enumerate paths when ne
 
 Pass the task, resource/planned PR IDs, published baseline, contracts/versioning, relevant spec, read/write paths, base commit, validations and budget. Do not pass the whole project to everyone. Reserve an integration owner. Identify a reviewer with available capacity; use independent review for high risk, without imposing double review on trivial tasks.
 
+### Model tiering and complexity routing
+
+Chief, architect and project-management sessions stay on a high-capability model (Opus, Fable, Astra, Gemini Neon) so planning, architecture, trade-offs and delivery review keep frontier judgment. Before executing any task or subtask, evaluate its complexity and route routine work to cheaper sessions or sub-sessions instead of executing it on the frontier model.
+
+| Complexity | Examples | Target tier |
+| --- | --- | --- |
+| High | Architecture, cross-system contracts, security or production-risk design, ambiguous debugging, final integration and delivery verification | Chief / frontier (Opus, Fable, Astra, Gemini Neon) |
+| Medium | Scoped feature or IaC implementation against a contract, test authoring, independent review, card decomposition, PR/git coordination, FinOps quoting | Mid-tier (Sonnet, Gemini Hydrogen) |
+| Low / mechanical | Discovery, boilerplate, repetitive edits, mechanical refactors and tests, docs, translation, formatting, triage, log or metric gathering, fixture generation, low-risk R0 checks, bounded single-file work with clear tests | Low-cost (Gemini Hydrogen, DeepSeek via OpenRouter, Haiku, Flash/Flash-Lite, cheaper CLI or local models, or Sonnet when those harnesses are unavailable) |
+
+Escalate one tier after two failed rounds on the same defect, repeated malformed tool calls, or newly uncovered architectural ambiguity. Never loop a cheaper model blindly and never downgrade the chief session itself.
+
+### Chief verification on return
+
+When a delegated session or sub-session finishes, the chief verifies the delivery and quality before accepting it or advancing any milestone:
+
+1. Check the actual artifacts (`git status`, `git diff`, created files, or sourced tables) against the brief, contract and write boundaries.
+2. Verify observed evidence (test, lint, build or plan output) directly instead of trusting the worker's summary.
+3. Judge quality, edge cases, regressions and compliance with host rules; trigger independent review when the risk or flow requires it.
+4. Accept only when all criteria pass. Otherwise return exact file and failure feedback (at most 2 rounds before escalating one tier or taking over the ambiguous part).
+
 Reserve resources before starting and release them on completion/cancellation. In a distributed runtime, use a real atomic lease/lock and heartbeat; this package does not provide that mechanism. Two coordinators cannot dispatch the same task based on old snapshots. `ready_now` is not a safe list for simultaneous dispatch; use `start_now` as a proposal and confirm the real reservation.
 
 ## Git and PRs

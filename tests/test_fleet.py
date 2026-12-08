@@ -757,6 +757,21 @@ def test_fanout_warns_when_the_worktree_is_the_main_checkout_but_not_for_a_linke
     assert r.returncode == 0 and "main checkout" not in r.stdout + r.stderr, r.stdout + r.stderr
 
 
+def test_fanout_passes_optional_model_to_herdr_and_manual_fallback():
+    h = W.home()
+    wt = tempfile.mkdtemp(dir=h)
+    subprocess.run(["git", "init", "-q", wt], check=True)
+    r, log = run_fanout(h, "--card", T1, "--worktree", wt, "--model", "sonnet")
+    assert r.returncode == 0, r.stdout + r.stderr
+    calls = [json.loads(x) for x in open(log, encoding="utf-8").read().splitlines()]
+    start = next(c for c in calls if c[:2] == ["agent", "start"])
+    assert start[-3:] == ["--", "--model", "sonnet"], start
+    manual = subprocess.run([sys.executable, FANOUT, "--card", T1, "--worktree", wt, "--model", "sonnet"],
+                            capture_output=True, text=True, env=env(h, fake_agenfk(h)))
+    assert manual.returncode == 2, manual.returncode
+    assert "claude --model sonnet" in manual.stdout, manual.stdout
+
+
 if __name__ == "__main__":
     import traceback
     failed = []

@@ -109,8 +109,10 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
 8. **Design in two layers, at most.** `frontend` loads
    `design-reference` + at most one design skill per task. Do not stack
    `frontend-design` + `ui-ux-pro-max` + `sumi:*`.
-9. A task of 1–2 files with an obvious implementation: do it directly in the main
-   session. An agent has a cost; do not dispatch what fits in a few calls.
+9. A task of 1-2 files with an obvious implementation: do it directly in the main
+   session only when dispatch overhead would exceed the change itself (a few calls).
+   Any multi-step, mechanical or well-scoped task on a frontier model follows rule 15
+   and is delegated down-tier instead of burning frontier tokens on routine execution.
 10. **Load evidence procedures on demand, not the entire archive.** `product`
     and `github` use `parallel-plan` for explicit dependency waves; `github`
     and `verifier` use `pr-evidence` for repository headings and current-head
@@ -155,18 +157,35 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
     writing. Agents work with read-only credentials, and in doubt about the
     environment they pick staging. A plan is shown before any apply, and the
     apply is the owner's.
-15. **Keep the frontier model in the Master Chief / Architect / Staff role.**
-    Reserve the expensive model for architecture, contracts, trade-offs, lean
-    session packets, parallel routing, hard blockers and final verification.
-    Delegate operational and implementation work to Claude Code and Codex (via
-    cross-agent bridge, sub-sessions or dedicated worktrees) with
-    self-contained briefs, and evaluate smaller/cheaper models (Haiku/Sonnet,
-    Flash/Flash-Lite, cheaper CLI/local models) for low-complexity or mechanical
-    work (discovery, boilerplate, mechanical tests, docs, translation,
-    formatting, triage, low-risk R0 checks). Verify every deliverable produced
-    by a smaller model against the repository, diff, executed commands and
-    acceptance criteria before accepting, advancing a card or merging. Save
-    expensive tokens without cutting independent review or tests.
+15. **Model tiering and chief verification.** Chief, Master Chief, `architect` (Staff)
+    and project-management sessions stay on a high-capability model (Opus, Fable,
+    Astra, Gemini Neon) for architecture, contracts, trade-offs, lean session
+    packets, parallel routing, hard blockers and final verification. Never
+    downgrade the chief to save tokens. Before acting on any task or subtask,
+    classify its complexity and delegate operational, implementation and routine
+    work (sub-agents, dedicated worktrees, Claude Code, Codex or the cross-agent
+    bridge) to a cheaper tier:
+    - **High (chief / frontier: Opus, Fable, Astra, Gemini Neon):** architecture,
+      cross-system contracts, security or production-risk decisions, ambiguous
+      debugging, final integration and delivery verification.
+    - **Medium (Sonnet, Gemini Hydrogen):** scoped feature or IaC implementation
+      against a contract, tests, independent review (`verifier`), card
+      decomposition (`product`), git and PR coordination (`github`), and FinOps
+      quoting (`finops`).
+    - **Low or mechanical (Gemini Hydrogen, DeepSeek via OpenRouter, Haiku,
+      Flash/Flash-Lite, cheaper CLI or local models, or Sonnet when those
+      harnesses are unavailable):** discovery, boilerplate, repetitive edits,
+      mechanical refactors and tests, docs, translation, formatting, triage, log
+      or metric gathering, fixtures and low-risk R0 checks.
+    When any delegated session returns, the chief verifies the delivery and quality
+    before accepting it, advancing a card or merging: inspect the real diff or
+    artifacts (`git status`, `git diff`, returned files or tables), confirm observed
+    test, build or plan output against the brief and acceptance criteria, and
+    dispatch `verifier` when the flow requires independent review. Never take a
+    worker's summary on faith and never cut independent review or tests to save
+    tokens. If the result is incomplete or below standard, return exact file and
+    failure feedback (at most 2 rounds; after that, escalate the task one model tier
+    or resolve the ambiguous part in the chief session).
 
 ## Response modes
 

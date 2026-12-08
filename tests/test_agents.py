@@ -195,6 +195,20 @@ def test_the_squad_rules_say_production_is_read_only_and_one_state_means_series(
     assert "run them in series" in rules
 
 
+def test_chief_model_tiering_and_delivery_verification_are_pinned():
+    rules = flat(open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8").read())
+    for token in ("opus", "fable", "astra", "gemini neon", "sonnet", "gemini hydrogen", "deepseek via openrouter"):
+        assert token in rules, f"CLAUDE.md missing model-tiering token {token!r}"
+    assert "chief verifies the delivery" in rules
+    finops_steps = section("finops", "Steps")
+    assert "model-tier fit" in finops_steps
+    assert "deepseek via openrouter" in finops_steps
+    assert "downgrading the chief" in section("finops", "Never")
+    architect = flat(open(os.path.join(ROOT, "skills", "architect", "SKILL.md"), encoding="utf-8").read())
+    assert "complexity tier" in architect
+    assert "chief verification on every returned delivery" in architect
+
+
 # Home paths are built from parts: written out whole, scripts/check_private_paths.py flags this file.
 _USERS = "/Us" + "ers/"
 PRIVATE = re.compile(r"(?i:zscaler|upwind|herdr|/home/|~/dev/|cglab)|\b[A-Z]{2,}-\d+\b|\b\d{12}\b"

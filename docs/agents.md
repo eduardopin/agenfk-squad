@@ -51,6 +51,12 @@ Two notes on that table.
   different model's blind spots: what it brings is a clean context. When a
   card needs a stronger model, the orchestrator passes `model` on that
   dispatch, which overrides the frontmatter for one run.
+- Chief, `architect` and project-management sessions stay on a high-capability
+  model (Opus, Fable, Astra, Gemini Neon) and evaluate task complexity before
+  acting. Routine and bounded subtasks go to cheaper sessions or sub-sessions
+  (Sonnet, Gemini Hydrogen, DeepSeek via OpenRouter). When a delegated session
+  returns, the chief inspects the actual diff, observed evidence and quality
+  before accepting the delivery or advancing the card (rule 15 in `CLAUDE.md`).
 
 ## Rules that apply to every agent
 

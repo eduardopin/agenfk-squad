@@ -155,6 +155,18 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
     writing. Agents work with read-only credentials, and in doubt about the
     environment they pick staging. A plan is shown before any apply, and the
     apply is the owner's.
+15. **Keep the frontier model in the Master Chief / Architect / Staff role.**
+    Reserve the expensive model for architecture, contracts, trade-offs, lean
+    session packets, parallel routing, hard blockers and final verification.
+    Delegate operational and implementation work to Claude Code and Codex (via
+    cross-agent bridge, sub-sessions or dedicated worktrees) with
+    self-contained briefs, and evaluate smaller/cheaper models (Haiku/Sonnet,
+    Flash/Flash-Lite, cheaper CLI/local models) for low-complexity or mechanical
+    work (discovery, boilerplate, mechanical tests, docs, translation,
+    formatting, triage, low-risk R0 checks). Verify every deliverable produced
+    by a smaller model against the repository, diff, executed commands and
+    acceptance criteria before accepting, advancing a card or merging. Save
+    expensive tokens without cutting independent review or tests.
 
 ## Response modes
 

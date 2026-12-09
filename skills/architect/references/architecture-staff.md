@@ -69,6 +69,7 @@ Apply this reference when choosing the system structure, reducing risks and unbl
 - Record a blocker with cause, evidence and resolving action; keep the independent tasks moving.
 - Do integration review on contracts and behaviour; consolidate related fixes into useful deliveries.
 - Measure time to integration, waiting, rework, failures and cost; do not use the number of tasks or PRs as success.
+- Tier model capacity like Staff engineering time: keep the frontier model on architecture, contracts, trade-offs, lean session packets, parallel routing, hard blockers and final verification; delegate operational and implementation work to Claude Code and Codex (via cross-agent bridge, sub-sessions or dedicated worktrees), and evaluate smaller/cheaper models (Haiku/Sonnet, Flash/Flash-Lite, cheaper CLI/local models) for discovery, boilerplate, mechanical tests, docs, translation, formatting, triage and low-risk R0 checks. Verify every smaller-model deliverable against the repository, diff, executed commands and acceptance criteria before accepting, advancing a card or merging — never cut independent review or tests.
 
 ## 7. Distinguish planning from execution
 

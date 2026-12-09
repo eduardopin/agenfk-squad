@@ -120,8 +120,17 @@ before the next edit (`git status`, `git branch --show-current`,
   conclusion, not the dumps.
 - Read an excerpt (`offset`/`limit`), not the whole file; `grep` before `Read`.
 - Do not load more than 2 design skills or 1 domain skill per session.
-- Mechanical stage (tests, formatting, docs) on a smaller model (Sonnet; in
-  pi, the project's cheap model).
+- Keep the frontier model in the Master Chief / Architect / Staff role
+  (architecture, contracts, trade-offs, lean session packets, parallel routing,
+  hard blockers and final verification). Delegate operational and implementation
+  work to Claude Code and Codex (via cross-agent bridge, sub-sessions or
+  dedicated worktrees) with self-contained lean briefs, and evaluate
+  smaller/cheaper models (Haiku/Sonnet, Flash/Flash-Lite, cheaper CLI/local
+  models) for lower-complexity or mechanical work (discovery, boilerplate,
+  mechanical tests, docs, translation, formatting, triage, low-risk R0 checks).
+  Verify every deliverable from a smaller model against the repository, diff,
+  executed commands and acceptance criteria before accepting, advancing a card or
+  merging — never cut independent review or tests to save tokens.
 - New session per card: a small context costs less per turn **and** makes
   fewer mistakes.
 - `agenfk tokens --item <id>` closes the bill per card; an expensive card =

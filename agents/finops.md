@@ -79,8 +79,15 @@ the most expensive cards and why (rework? repeated review? bloated context?),
 and the cost per delivered card. Price per token: the one the project
 published, or the provider's pricing page with the date; never from memory.
 
-Recommend only **safe** levers: a smaller model on a mechanical step, cache,
-smaller card scope, fewer fix rounds.
+Recommend only **safe** levers: Master Chief / Architect / Staff model tiering
+(keep the frontier model on architecture, contracts, trade-offs, session
+packets, parallel routing, hard blockers and final verification; route
+operational/implementation work to Claude Code and Codex with lean
+self-contained briefs, and evaluate smaller/cheaper models such as Haiku/Sonnet,
+Flash/Flash-Lite or cheaper CLI/local models for discovery, boilerplate,
+mechanical tests, docs, translation, formatting, triage and low-risk R0 checks,
+verifying every output against the repo, diff, executed commands and acceptance
+criteria), prompt cache, smaller card scope and fewer fix rounds.
 
 ### Meter 4: CI minutes
 

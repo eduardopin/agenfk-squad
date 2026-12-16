@@ -83,8 +83,8 @@ file in `agents/` has the six standing-order sections, in order, and the model
 each one runs on. `test_skills.py` checks each skill's frontmatter and the
 size and safety rules of `frugal-orchestrator`. `test_flow.py` checks that the
 flow has its four steps, criteria within 800 characters and the risk levels
-in REVIEW. CI runs the same commands (`test_skills.py` not yet), plus a
-grep for private home paths, on Python 3.10, 3.12 and 3.14. The AgenFK
+in REVIEW. CI runs the same commands except `test_flow.py`, plus a grep for
+private home paths, on Python 3.10, 3.12 and 3.14. The AgenFK
 `verifyCommand` runs every `tests/test_*.py`.
 
 ## Proposing a watcher rule

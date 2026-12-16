@@ -68,7 +68,8 @@ diff, and settle the level before anything else:
 - **R1:** one round (two at most). Adversarial cases and mutation on the
   **lines of the diff**, not whole files.
 - **R2:** up to three rounds, the full mutation budget below, and the main
-  session adds a cross-review by a model of another family.
+  session adds a cross-review by a model of another family. That review comes
+  in addition to yours, never instead of it.
 
 Severity decides what blocks:
 

@@ -98,6 +98,52 @@ def test_frontmatter_keeps_name_description_and_tools():
     assert not failures, "\n" + "\n".join(failures)
 
 
+# The model each agent runs on. Agents that only read, measure or draft run on
+# Sonnet: with `inherit` they ran on the session's Opus for no gain. Agents that
+# write code keep `inherit`, and whoever dispatches `developer` picks the model
+# by card (Opus for R2, complex or shared code; Sonnet for R0/R1 and routine).
+MODELS = {
+    "context": "sonnet", "finance": "sonnet", "finops": "sonnet", "github": "sonnet",
+    "gtm": "sonnet", "product": "sonnet", "tester": "sonnet", "verifier": "sonnet",
+    "developer": "inherit", "frontend": "inherit", "infra": "inherit",
+}
+
+
+def frontmatter(path):
+    with open(path, encoding="utf-8") as fh:
+        m = FRONTMATTER.match(fh.read())
+    return {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in m.group(1).splitlines() if ":" in l)}
+
+
+def test_every_agent_runs_on_the_model_its_role_calls_for():
+    names = {os.path.basename(p)[:-3]: p for p in agent_files()}
+    failures = [f"{n}: no model listed in MODELS; add it" for n in sorted(set(names) - set(MODELS))]
+    failures += [f"{n}: in MODELS but no agents/{n}.md" for n in sorted(set(MODELS) - set(names))]
+    for n in sorted(set(names) & set(MODELS)):
+        got = frontmatter(names[n]).get("model", "")
+        if got != MODELS[n]:
+            failures.append(f"agents/{n}.md: model {got!r}, expected {MODELS[n]!r}")
+    assert not failures, "\n" + "\n".join(failures)
+
+
+def test_no_read_only_agent_inherits_the_session_model():
+    """An agent without Edit runs on a fixed model, never `inherit`."""
+    failures = []
+    for path in agent_files():
+        fm = frontmatter(path)
+        tools = {t.strip() for t in fm.get("tools", "").split(",")}
+        if "Edit" not in tools and fm.get("model") == "inherit":
+            failures.append(f"{os.path.relpath(path, ROOT)}: read-only agent on model inherit")
+    assert not failures, "\n" + "\n".join(failures)
+
+
+def test_developer_states_the_model_tiering():
+    with open(os.path.join(AGENTS, "developer.md"), encoding="utf-8") as fh:
+        text = " ".join(fh.read().split())
+    for phrase in ("**Opus** for an R2 card", "**Sonnet** for R0 and R1"):
+        assert phrase in text, phrase
+
+
 GOOD = "---\nname: x\n---\n# x\n\n" + "".join(f"## {s}\n\nbody\n\n" for s in SECTIONS)
 
 

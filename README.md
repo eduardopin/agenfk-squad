@@ -207,6 +207,7 @@ Then open a project that has an AgenFK board and ask for something:
 | `parallel-git` | One card = one branch = one worktree = one session; disjoint fronts; writer claims; merge train with squash and `rebase --onto` |
 | `ci-cost` | Fewer CI minutes without loosening a gate: measure (billing API, per-job ceil, cancelled minutes), then cut in order of gain; PR mutation over the changed lines (`scripts/changed-ranges.mjs`, `scripts/mutation-since.sh`, Stryker) |
 | `design-reference` | One design method: direction before code, a verifiable quality floor, the patterns that give away AI-generated UI, motion with rules |
+| `frugal-orchestrator` | The scarce frontier model plans and audits, the builder codes on the cheapest model that fits the card, and one chained builder-then-review run wakes the orchestrator once; keeps the project reviewer, honest review attribution and a memory guard for builds |
 | `vendor/canvas-design`, `vendor/algorithmic-art` | Third-party skills by Anthropic, Apache-2.0, redistributed unmodified (see [NOTICE](NOTICE)) |
 
 ## Specialising for one project

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Third-party skills are pinned in skills/vendor/LOCK, and install.sh links nothing from outside the repo.
+"""Third-party skills are pinned in skills/vendor/LOCK; install.sh links nothing from outside the repo
+and leaves alone a link owned by another checkout unless --force is given.
 
 Self-checking: the exit code is the verdict. The install tests run on a temporary
 copy of the repository with a throwaway HOME and CLAUDE_CONFIG_DIR, and never
@@ -131,12 +132,38 @@ def repo_copy():
     return dst
 
 
-def install(repo):
-    h = tempfile.mkdtemp(prefix="home-")
+def install(repo, *args, home=None):
+    h = home or tempfile.mkdtemp(prefix="home-")
     cfg = os.path.join(h, "claude")
     env = dict(os.environ, HOME=h, CLAUDE_CONFIG_DIR=cfg)
-    r = subprocess.run(["bash", os.path.join(repo, "install.sh")], capture_output=True, text=True, env=env)
+    r = subprocess.run(["bash", os.path.join(repo, "install.sh"), *args], capture_output=True, text=True, env=env)
     return r, cfg
+
+
+def other_checkout():
+    """A git repository outside the squad, holding an agent and a skill of the same names."""
+    other = os.path.realpath(tempfile.mkdtemp(prefix="other-skills-"))
+    os.makedirs(os.path.join(other, "agents"))
+    os.makedirs(os.path.join(other, "clear-pickup"))
+    with open(os.path.join(other, "agents", "developer.md"), "w") as fh:
+        fh.write("---\nname: developer\n---\n")
+    with open(os.path.join(other, "clear-pickup", "SKILL.md"), "w") as fh:
+        fh.write("---\nname: clear-pickup\ndescription: x\n---\n")
+    subprocess.run(["git", "init", "-q", other], check=True, capture_output=True)
+    return other
+
+
+def preinstalled_foreign_links():
+    """(home, cfg, other, {link: target}) with two links already owned by another checkout."""
+    other = other_checkout()
+    h = tempfile.mkdtemp(prefix="home-")
+    cfg = os.path.join(h, "claude")
+    links = {os.path.join(cfg, "agents", "developer.md"): os.path.join(other, "agents", "developer.md"),
+             os.path.join(cfg, "skills", "clear-pickup"): os.path.join(other, "clear-pickup")}
+    for dst, target in links.items():
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        os.symlink(target, dst)
+    return h, cfg, other, links
 
 
 def test_vendor_tree_matches_lock():
@@ -260,6 +287,71 @@ def test_install_links_a_clean_copy_and_exits_zero():
     assert "REFUSED" not in r.stderr, r.stderr
     for n in ("algorithmic-art", "canvas-design", "clear-pickup"):
         assert os.path.realpath(os.path.join(cfg, "skills", n)).startswith(os.path.realpath(repo) + os.sep), n
+
+
+def test_install_leaves_a_link_owned_by_another_checkout_and_names_its_owner():
+    repo = repo_copy()
+    h, cfg, other, links = preinstalled_foreign_links()
+    r, cfg = install(repo, home=h)
+    assert r.returncode != 0, r.stdout + r.stderr
+    for dst, target in links.items():
+        assert os.readlink(dst) == target, dst                         # untouched
+        assert any(line.startswith("SKIPPED") and dst in line for line in r.stderr.splitlines()), r.stderr
+        assert f"{dst} -> {target} (owner {other})" in r.stderr, r.stderr   # the closing list
+    assert "Left alone: 2 link(s) owned by another checkout" in r.stderr, r.stderr
+    assert "install.sh\" --force" in r.stderr, r.stderr                 # the way forward
+    assert "FORCED" not in r.stderr, r.stderr
+    for rest in (("skills", "canvas-design"), ("agents", "verifier.md"), ("CLAUDE.md",)):
+        real = os.path.realpath(os.path.join(cfg, *rest))
+        assert real.startswith(os.path.realpath(repo) + os.sep), rest   # the rest is still linked
+
+
+def test_install_force_replaces_a_link_owned_by_another_checkout():
+    repo = repo_copy()
+    h, cfg, other, links = preinstalled_foreign_links()
+    r, cfg = install(repo, "--force", home=h)
+    assert r.returncode == 0, r.stdout + r.stderr
+    for dst in links:
+        assert os.path.realpath(dst).startswith(os.path.realpath(repo) + os.sep), dst
+        assert any(line.startswith("FORCED") and dst in line and other in line
+                   for line in r.stderr.splitlines()), r.stderr
+    assert "Left alone" not in r.stderr, r.stderr
+
+
+def test_install_refreshes_its_own_links_and_replaces_a_broken_one():
+    repo = repo_copy()
+    h = tempfile.mkdtemp(prefix="home-")
+    r, cfg = install(repo, home=h)
+    assert r.returncode == 0, r.stdout + r.stderr
+    broken = os.path.join(cfg, "agents", "developer.md")
+    os.unlink(broken)
+    os.symlink(os.path.join(tempfile.mkdtemp(prefix="gone-"), "missing.md"), broken)
+    r, cfg = install(repo, home=h)                                     # a second run, no --force
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "SKIPPED" not in r.stderr and "Left alone" not in r.stderr, r.stderr
+    assert os.path.realpath(broken) == os.path.realpath(os.path.join(repo, "agents", "developer.md"))
+
+
+def test_install_refuses_an_unknown_option_and_changes_nothing():
+    repo = repo_copy()
+    r, cfg = install(repo, "--nope")
+    assert r.returncode == 2 and "unknown option '--nope'" in r.stderr, r.stdout + r.stderr
+    assert not os.path.exists(cfg)
+
+
+def test_install_treats_a_sibling_sharing_the_repo_prefix_as_another_checkout():
+    repo = repo_copy()
+    sibling = repo + "-old"                                            # <repo>-old starts with <repo>
+    os.makedirs(os.path.join(sibling, "agents"))
+    with open(os.path.join(sibling, "agents", "developer.md"), "w") as fh:
+        fh.write("---\nname: developer\n---\n")
+    h = tempfile.mkdtemp(prefix="home-")
+    dst = os.path.join(h, "claude", "agents", "developer.md")
+    os.makedirs(os.path.dirname(dst))
+    os.symlink(os.path.join(sibling, "agents", "developer.md"), dst)
+    r, cfg = install(repo, home=h)
+    assert r.returncode != 0 and "Left alone: 1 link(s)" in r.stderr, r.stdout + r.stderr
+    assert os.readlink(dst) == os.path.join(sibling, "agents", "developer.md")
 
 
 if __name__ == "__main__":

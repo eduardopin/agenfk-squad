@@ -57,6 +57,13 @@ Make sure `~/.local/bin` is on your `PATH`.
 - **It never overwrites a real file.** If the destination exists and is not a
   symlink, it prints `SKIPPED`, leaves the file alone, and exits non-zero at
   the end so you notice.
+- **It never replaces a link owned by another checkout.** If the destination is
+  a symlink that resolves outside this clone (another clone of the squad, a
+  personal skills repository), it prints `SKIPPED`, lists every such link with
+  its target and owner at the end, and exits non-zero. Two installers writing
+  the same links means whichever ran last wins, silently. To make this clone
+  the source, run `./install.sh --force`, which replaces them and prints
+  `FORCED` for each. A broken link owns nothing and is replaced.
 - **It does not edit `settings.json`.** Registering the hooks is the next
   step, by hand.
 - **It does not install AgenFK.** It warns if `agenfk` is not on your PATH.

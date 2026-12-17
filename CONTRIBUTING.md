@@ -67,6 +67,7 @@ python3 tests/test_watch.py
 python3 tests/test_vendor.py
 python3 tests/test_agents.py
 python3 tests/test_flow.py
+python3 tests/test_skills.py
 python3 -m py_compile hooks/*.py skills/session-context/scripts/session_context.py
 bash -n install.sh
 ```
@@ -76,11 +77,15 @@ transcript and a temporary state directory, feeds hook payloads to the real
 scripts as subprocesses, and asserts on what they print. It prints `ok` per
 test and exits non-zero on the first failure. `test_vendor.py` checks
 `skills/vendor/` against its `LOCK` and runs `install.sh` on a temporary copy
-of the repository. `test_agents.py` checks that every file in `agents/` has
-the six standing-order sections, in order. `test_flow.py` checks that the
+of the repository, including the guard that leaves alone a link owned by
+another checkout unless `--force` is given. `test_agents.py` checks that every
+file in `agents/` has the six standing-order sections, in order, and the model
+each one runs on. `test_skills.py` checks each skill's frontmatter and the
+size and safety rules of `frugal-orchestrator`. `test_flow.py` checks that the
 flow has its four steps, criteria within 800 characters and the risk levels
-in REVIEW. CI runs the same commands, plus a
-grep for private home paths, on Python 3.10, 3.12 and 3.14.
+in REVIEW. CI runs the same commands except `test_flow.py`, plus a grep for
+private home paths, on Python 3.10, 3.12 and 3.14. The AgenFK
+`verifyCommand` runs every `tests/test_*.py`.
 
 ## Proposing a watcher rule
 

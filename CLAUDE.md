@@ -7,16 +7,16 @@ Source: the `agenfk-squad` repository (linked into `~/.claude/` by `install.sh`)
 
 | Request / flow step | Agent | Writes? |
 |---|---|---|
-| Start a feature or epic, prioritise, "how much is left", break down into cards | `product` | no (creates cards in TODO) |
-| More than one agent or session in the same repo; branch/worktree per card; PR stack; "can I merge" | `github` | worktree claim only |
-| IMPLEMENT / IN_PROGRESS: a card becomes code (backend, logic, API, data) | `developer` | yes, 1 card = 1 branch = 1 worktree |
+| Start a feature or epic, prioritise, "how much is left", break down into cards | `product` (Sonnet) | no (creates cards in TODO) |
+| More than one agent or session in the same repo; branch/worktree per card; PR stack; "can I merge" | `github` (Sonnet) | worktree claim only |
+| IMPLEMENT / IN_PROGRESS: a card becomes code (backend, logic, API, data) | `developer` (Opus for R2, complex or shared code; Sonnet for R0/R1 and routine) | yes, 1 card = 1 branch = 1 worktree |
 | Screen, component, landing page, dashboard, design system, tokens, motion, Figma → code, art, poster, banner | `frontend` | yes, same regime |
 | A regression or coverage card; in R2, the tests the `verifier` asks for (the card's own tests ship with the code, from `developer`) | `tester` (Sonnet) | test files only |
 | REVIEW by risk level (rule 10): R1 one round (two at most) with adversarial cases and mutation on the diff lines; R2 up to three rounds, the full mutation budget and a cross-review by another model family; R0 does not call it | `verifier` (Sonnet) | no |
 | `infra/`, terraform, CI/CD, Dockerfile, cloud | `infra` | yes, stops at `plan` |
-| Cloud cost, token cost, stack decision | `finops` | no |
-| Pricing, margin, unit economics, portfolio | `finance` | no |
-| Positioning, competitors, landing page (copy), outreach | `gtm` | no (drafts only) |
+| Cloud cost, token cost, stack decision | `finops` (Sonnet) | no |
+| Pricing, margin, unit economics, portfolio | `finance` (Sonnet) | no |
+| Positioning, competitors, landing page (copy), outreach | `gtm` (Sonnet) | no (drafts only) |
 | Context > 60%, cockpit flashing HANDOFF, loop, "where did I stop", switching cards, closing the day | `context` (Sonnet) | handoff and card comment only |
 
 ## Dispatch rules

@@ -26,6 +26,8 @@ jobs:
         run: python tests/test_vendor.py
       - name: Agent standing-order sections
         run: python tests/test_agents.py
+      - name: Skill frontmatter and frugal-orchestrator rules
+        run: python tests/test_skills.py
       - name: Check install.sh syntax
         run: bash -n install.sh
       - name: Watcher test suite

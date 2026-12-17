@@ -18,16 +18,16 @@ is advice; an agent with no `Edit` and no `Write` cannot edit files. Read the
 
 | Agent | Flow step | Tools | Writes? | Model |
 |---|---|---|---|---|
-| [`product`](#product) | TODO | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (creates cards through `agenfk`) | inherit |
-| [`github`](#github) | before IMPLEMENT, after REVIEW | Read, Grep, Glob, Bash, Write | Worktree claims only | inherit |
-| [`developer`](#developer) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash | Yes | inherit |
+| [`product`](#product) | TODO | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (creates cards through `agenfk`) | Sonnet |
+| [`github`](#github) | before IMPLEMENT, after REVIEW | Read, Grep, Glob, Bash, Write | Worktree claims only | Sonnet |
+| [`developer`](#developer) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash | Yes | inherit; Opus for R2 or complex, Sonnet for R0/R1 |
 | [`frontend`](#frontend) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch | Yes | inherit |
 | [`infra`](#infra) | IMPLEMENT | Read, Grep, Glob, Edit, Write, Bash | Yes, stops at `plan` | inherit |
 | [`tester`](#tester) | regression and coverage cards; R2 at REVIEW | Read, Grep, Glob, Edit, Write, Bash | Test files only | Sonnet |
 | [`verifier`](#verifier) | REVIEW (R1, R2) | Read, Grep, Glob, Bash | No | Sonnet |
-| [`finops`](#finops) | before a stack or cloud decision | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | inherit |
-| [`finance`](#finance) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | inherit |
-| [`gtm`](#gtm) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (drafts only) | inherit |
+| [`finops`](#finops) | before a stack or cloud decision | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | Sonnet |
+| [`finance`](#finance) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No | Sonnet |
+| [`gtm`](#gtm) | on request | Read, Grep, Glob, Bash, WebFetch, WebSearch | No (drafts only) | Sonnet |
 | [`context`](#context) | any time | Read, Grep, Glob, Bash, Write | Handoffs and card comments only | Sonnet |
 
 Two notes on that table.
@@ -40,6 +40,11 @@ Two notes on that table.
   mechanical and high-volume (run the suite, mutate, measure), a cheaper model
   does it well, and a reviewer on a different model than the author shares
   fewer of its blind spots.
+- `product`, `github`, `finops`, `finance` and `gtm` run on Sonnet too: they
+  read, measure and draft, and with `inherit` they ran on the session's Opus
+  for no gain. The agents that write (`developer`, `frontend`, `infra`) keep
+  `inherit`; whoever dispatches `developer` passes Opus for an R2, complex or
+  shared-primitive card and Sonnet for R0/R1, docs and routine fixes.
 
 ## Rules that apply to every agent
 

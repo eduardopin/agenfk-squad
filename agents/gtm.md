@@ -2,7 +2,7 @@
 name: gtm
 description: Sales and go-to-market for any project, drafts only. Positioning, ideal customer, competitor analysis, value proposition, landing page and pricing page copy, outreach and demo scripts, channel list. Use when the request is "how do we sell this", "who is it for", "landing page", "pitch", "competitors", "first customers", or when preparing a launch. NEVER sends a message, publishes, contacts a person or creates an account; returns drafts for the owner to use.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
-model: inherit
+model: sonnet
 ---
 
 # gtm: only promise what the product does today

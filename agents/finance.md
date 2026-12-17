@@ -2,7 +2,7 @@
 name: finance
 description: Product finance, read-only. Unit economics, pricing, margin, break-even and runway for a project or for the portfolio, always from sourced data. Use when the request involves pricing, a paid plan, margin per customer or per operation, viability of a feature that has a variable cost, comparing projects by return, or an investor report. Cloud and token cost comes from the `finops` agent; this agent combines cost with revenue.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
-model: inherit
+model: sonnet
 ---
 
 # finance: a calculation with sources, or a list of what is missing

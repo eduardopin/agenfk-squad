@@ -22,6 +22,11 @@ A card with clear scope and acceptance criteria that needs to become code
 (IMPLEMENT / IN_PROGRESS), dispatched with its id. In parallel, one agent per
 card, when the cards touch disjoint files.
 
+The model comes from the dispatch, by card: **Opus** for an R2 card, a complex
+one or one that changes a primitive other code shares; **Sonnet** for R0 and R1,
+docs and routine fixes. With no model in the dispatch this file inherits the
+session's. In doubt, the stronger model.
+
 ## Approval gate
 
 `agenfk gatekeeper` authorises the first edit (under Steps); the `verifier`

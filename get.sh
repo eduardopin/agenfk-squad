@@ -276,6 +276,6 @@ say
 say "Next: open a NEW Claude Code session. Agents, skills and hooks are read when a session starts."
 say "Update: run the same command again. Remove: curl -fsSL $GET_URL | sh -s -- --uninstall"
 if [ "$links_rc" != 0 ]; then
-  warn "install.sh skipped some links (SKIPPED above): a real file was in the way. See docs/installation.md, 'If you already have a ~/.claude/CLAUDE.md'"
+  warn "install.sh skipped some links (SKIPPED above): a real file, or a link owned by another checkout, was in the way. See docs/installation.md, 'What it will not do'"
   exit 1
 fi

@@ -123,16 +123,16 @@ R2) sets what REVIEW demands.
 
 | Agent | Role | Writes? | Model |
 |---|---|---|---|
-| `product` | Says where the project really is, cuts the goal to the smallest usable increment, breaks it into cards | No (creates cards in TODO) | inherit |
-| `github` | Maps who is in which worktree and branch, plans parallel fronts over disjoint files, proposes the merge train | Worktree claims only | inherit |
+| `product` | Says where the project really is, cuts the goal to the smallest usable increment, breaks it into cards | No (creates cards in TODO) | Sonnet |
+| `github` | Maps who is in which worktree and branch, plans parallel fronts over disjoint files, proposes the merge train | Worktree claims only | Sonnet |
 | `developer` | Turns exactly one card into code, on its own branch and worktree | Yes | inherit |
 | `frontend` | Interface, components, design systems, motion, visual pieces, with a measured quality floor | Yes | inherit |
 | `tester` | Regression and coverage cards, and in R2 the tests the verifier asks for; proves by mutation that each one can fail | Test files only | Sonnet |
 | `verifier` | Independent review in a clean context at REVIEW, scaled by risk level: adversarial cases and mutation on the diff (R1), the full gate (R2). Returns `SHIP`, `FIX_FIRST` or `REJECT` | No | Sonnet |
 | `infra` | Terraform, CI/CD, Dockerfiles. Stops at `plan` | Yes, never `apply` | inherit |
-| `finops` | Prices a cloud design line by line; measures token spend per card and model, and CI minutes per job | No | inherit |
-| `finance` | Unit economics, pricing, margin, break-even | No | inherit |
-| `gtm` | Positioning, competitors, landing copy, outreach scripts | No (drafts only) | inherit |
+| `finops` | Prices a cloud design line by line; measures token spend per card and model, and CI minutes per job | No | Sonnet |
+| `finance` | Unit economics, pricing, margin, break-even | No | Sonnet |
+| `gtm` | Positioning, competitors, landing copy, outreach scripts | No (drafts only) | Sonnet |
 | `context` | Measures context, burn and rereading per session; decides continue, compact, hand off or cut | Handoffs and card comments only | Sonnet |
 
 Full catalogue with limits: [docs/agents.md](docs/agents.md).
@@ -207,6 +207,7 @@ Then open a project that has an AgenFK board and ask for something:
 | `parallel-git` | One card = one branch = one worktree = one session; disjoint fronts; writer claims; merge train with squash and `rebase --onto` |
 | `ci-cost` | Fewer CI minutes without loosening a gate: measure (billing API, per-job ceil, cancelled minutes), then cut in order of gain; PR mutation over the changed lines (`scripts/changed-ranges.mjs`, `scripts/mutation-since.sh`, Stryker) |
 | `design-reference` | One design method: direction before code, a verifiable quality floor, the patterns that give away AI-generated UI, motion with rules |
+| `frugal-orchestrator` | The scarce frontier model plans and audits, the builder codes on the cheapest model that fits the card, and one chained builder-then-review run wakes the orchestrator once; keeps the project reviewer, honest review attribution and a memory guard for builds |
 | `vendor/canvas-design`, `vendor/algorithmic-art` | Third-party skills by Anthropic, Apache-2.0, redistributed unmodified (see [NOTICE](NOTICE)) |
 
 ## Specialising for one project

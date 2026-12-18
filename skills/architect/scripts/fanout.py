@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Opens one card in its own Claude session, for a card that will not fit a sub-agent.
 
-    fanout.py --card <agenfk id> --worktree <path> [--title <text>]
+    fanout.py --card <agenfk id> --worktree <path> [--title <text>] [--model <model>]
 
 The default parallel front is an in-process sub-agent, which squad-watch measures and caps.
 A card sized over about 120k of context gets a session of its own instead: a new herdr tab
@@ -28,6 +28,7 @@ HERDR = os.environ.get("HERDR_BIN_PATH") or "herdr"
 
 
 AGENFK_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
 
 
 def brief(card, title):
@@ -83,6 +84,7 @@ def main(argv):
     ap.add_argument("--card", required=True)
     ap.add_argument("--worktree", required=True)
     ap.add_argument("--title", default="")
+    ap.add_argument("--model", default="", help="Optional model alias or id for the spawned session (for example sonnet).")
     a = ap.parse_args(argv)
     if not AGENFK_ID.match(a.card):
         print(f"{a.card!r} is not an AgEnFK card id (a uuid): `agenfk list --json` has it.")
@@ -95,9 +97,14 @@ def main(argv):
         print(f"warning: {wt} is the repository's main checkout, not a worktree of the card: the new session "
               "would edit it next to your own. Create the card's worktree first (github agent).")
     text = brief(a.card, a.title)
+    model = a.model.strip()
+    if model and not MODEL_NAME.match(model):
+        print(f"{a.model!r} is not a valid model alias or id: start with a letter or digit and use only [A-Za-z0-9._:/[]-].")
+        return 1
+    manual_cmd = f"claude --model {shlex.quote(model)} {shlex.quote(text)}" if model else f"claude {shlex.quote(text)}"
     if not os.environ.get("HERDR_PANE_ID"):
         print("Not inside herdr: open the session by hand, in a new terminal:\n"
-              f"  cd {shlex.quote(wt)} && claude {shlex.quote(text)}")
+              f"  cd {shlex.quote(wt)} && {manual_cmd}")
         return 2
     label = f"card-{a.card[:8]}"
     rc, out = herdr("tab", "create", "--cwd", wt, "--label", label, "--no-focus")
@@ -108,16 +115,20 @@ def main(argv):
     if rc != 0 or not pane:
         log(f"{a.card} {wt}: tab create failed")
         print("herdr did not open the tab; open the session by hand:\n"
-              f"  cd {shlex.quote(wt)} && claude {shlex.quote(text)}")
+              f"  cd {shlex.quote(wt)} && {manual_cmd}")
         return 1
-    rc, _ = herdr("agent", "start", label, "--kind", "claude", "--pane", pane, timeout=90)
+    start_args = ["agent", "start", label, "--kind", "claude", "--pane", pane]
+    if model:
+        start_args.extend(["--", "--model", model])
+    rc, _ = herdr(*start_args, timeout=90)
     if rc != 0:
         log(f"{a.card} {wt}: claude did not start in {pane}")
         print(f"Claude did not start in herdr pane {pane}; start it there and paste the goal:\n{text}")
         return 1
     rc, _ = herdr("agent", "prompt", label, text)
-    log(f"{a.card} {wt}: session {label} in {pane}" + ("" if rc == 0 else ", the goal prompt failed"))
-    print(f"opened {label} in herdr pane {pane}, worktree {wt}" + ("" if rc == 0 else
+    model_note = f" (model {model})" if model else ""
+    log(f"{a.card} {wt}: session {label} in {pane}{model_note}" + ("" if rc == 0 else ", the goal prompt failed"))
+    print(f"opened {label} in herdr pane {pane}, worktree {wt}{model_note}" + ("" if rc == 0 else
           f"; the goal prompt failed, paste it:\n{text}"))
     return 0 if rc == 0 else 1
 

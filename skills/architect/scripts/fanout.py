@@ -28,6 +28,7 @@ HERDR = os.environ.get("HERDR_BIN_PATH") or "herdr"
 
 
 AGENFK_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MODEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
 
 
 def brief(card, title):
@@ -97,6 +98,9 @@ def main(argv):
               "would edit it next to your own. Create the card's worktree first (github agent).")
     text = brief(a.card, a.title)
     model = a.model.strip()
+    if model and not MODEL_NAME.match(model):
+        print(f"{a.model!r} is not a valid model alias or id: start with a letter or digit and use only [A-Za-z0-9._:/[]-].")
+        return 1
     manual_cmd = f"claude --model {shlex.quote(model)} {shlex.quote(text)}" if model else f"claude {shlex.quote(text)}"
     if not os.environ.get("HERDR_PANE_ID"):
         print("Not inside herdr: open the session by hand, in a new terminal:\n"

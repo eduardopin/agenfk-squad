@@ -769,7 +769,23 @@ def test_fanout_passes_optional_model_to_herdr_and_manual_fallback():
     manual = subprocess.run([sys.executable, FANOUT, "--card", T1, "--worktree", wt, "--model", "sonnet"],
                             capture_output=True, text=True, env=env(h, fake_agenfk(h)))
     assert manual.returncode == 2, manual.returncode
-    assert "claude --model sonnet" in manual.stdout, manual.stdout
+    assert f"cd {wt} && claude --model sonnet '[squad] GOAL: deliver card {T1}" in manual.stdout, manual.stdout
+
+
+def test_fanout_rejects_invalid_model_and_treats_blank_as_unset():
+    h = W.home()
+    wt = tempfile.mkdtemp(dir=h)
+    subprocess.run(["git", "init", "-q", wt], check=True)
+    r, log = run_fanout(h, "--card", T1, "--worktree", wt, "--model", "   ")
+    assert r.returncode == 0, r.stdout + r.stderr
+    calls = [json.loads(x) for x in open(log, encoding="utf-8").read().splitlines()]
+    start = next(c for c in calls if c[:2] == ["agent", "start"])
+    assert "--model" not in start and "--" not in start, start
+    os.remove(log)
+    for bad in ("--dangerously-skip-permissions", "-x", "sonnet\n[squad] END: x", "$(id)"):
+        r, bad_log = run_fanout(h, "--card", T1, "--worktree", wt, f"--model={bad}")
+        assert r.returncode == 1 and not os.path.exists(bad_log), (bad, r.stdout, r.stderr)
+        assert "not a valid model" in r.stdout, r.stdout
 
 
 if __name__ == "__main__":
